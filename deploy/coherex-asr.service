@@ -10,6 +10,8 @@ User=root
 WorkingDirectory=/opt/coherex
 # Reads COHEREX_VLLM_MODEL and COHEREX_VLLM_API_KEY, shared with the worker.
 EnvironmentFile=/etc/coherex-minutes.env
+# The model is downloaded during setup, so a start never depends on the internet.
+Environment=HF_HUB_OFFLINE=1
 ExecStart=/opt/coherex-asr-venv/bin/python -m coherex_minutes.asr_server --host 127.0.0.1 --port 8000
 Restart=on-failure
 RestartSec=10
