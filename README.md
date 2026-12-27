@@ -38,9 +38,9 @@ audio → VAD → Cohere Transcribe → wav2vec2 forced alignment → diarizatio
 
 - Python 3.10–3.13 (3.11+ for Cohere Transcribe 2.0)
 - [FFmpeg](https://ffmpeg.org/) on your PATH (used for audio decoding)
-- A Hugging Face account with access to the gated models:
-  - [`CohereLabs/cohere-transcribe-03-2026`](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026)
-  - [`CohereLabs/cohere-transcribe-arabic-07-2026`](https://huggingface.co/CohereLabs/cohere-transcribe-arabic-07-2026) (only if you use the Arabic/English finetuned model)
+- A Hugging Face account with access to the gated models you use:
+  - [`CohereLabs/cohere-transcribe-arabic-07-2026`](https://huggingface.co/CohereLabs/cohere-transcribe-arabic-07-2026) (Arabic and English, the default)
+  - [`CohereLabs/cohere-transcribe-03-2026`](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026) (only for the other 12 languages)
   - [`pyannote/speaker-diarization-community-1`](https://huggingface.co/pyannote/speaker-diarization-community-1) (only if you use `--diarize`)
 
 Accept the model terms on their Hugging Face pages, then log in:
@@ -81,11 +81,13 @@ GPU is strongly recommended. On CPU the model runs but is slow.
 
 ## Quick start
 
-Transcribe a file and write all output formats to `out/`:
+Transcribe an Arabic file and write all output formats to `out/`:
 
 ```bash
-nassakh audio.mp3 --language en -o out/
+nassakh audio.mp3 -o out/
 ```
+
+For English audio, add `--language en`. For other languages, see [Models](#models).
 
 Add speaker labels:
 
@@ -105,19 +107,20 @@ Produce only an SRT with two lines per cue:
 nassakh audio.mp3 --language en -f srt --max_line_width 42 --max_line_count 2 -o out/
 ```
 
-`--language` is required. Cohere Transcribe has no built-in language detection, and passing
+`--language` defaults to `ar`. Cohere Transcribe has no built-in language detection, and passing
 the wrong language produces a fluent but wrong transcription rather than an error. Use `auto`
 if you are unsure.
 
 ## Supported languages
 
+The default model supports `ar` and `en`. The 14-language models listed under [Models](#models) support
 `en`, `fr`, `de`, `es`, `it`, `pt`, `nl`, `pl`, `el`, `ar`, `ja`, `zh`, `vi`, `ko`.
 
-Automatic detection (`--language auto`) chooses from this set only.
+Automatic detection (`--language auto`) chooses only from the languages of the model you use.
 
 ## Models
 
-This fork defaults to the finetuned
+Nassakh defaults to the finetuned
 [`CohereLabs/cohere-transcribe-arabic-07-2026`](https://huggingface.co/CohereLabs/cohere-transcribe-arabic-07-2026)
 model (`en`, `ar`, and Arabic-English code-switched audio), with `--language ar` also as the
 default. Pass `--model` / `--language` to use a different Cohere ASR model:
@@ -273,11 +276,11 @@ JSON contains segments and a flat `word_segments` list, each word carrying `star
 
 ## Notes and limitations
 
-- **Language is required.** There is no reliable failure mode for the wrong language — the
-  model will transcribe confidently in whatever language you specify.
+- **Set the right language.** The default is Arabic. There is no reliable failure mode for the wrong
+  language — the model will transcribe confidently in whatever language you specify.
 - **VAD matters.** Cohere Transcribe transcribes non-speech audio as hallucinated text, so
   the VAD step is on by default and should stay on for noisy input.
-- **14 languages only**, listed above.
+- **14 languages at most**, listed above; two with the default model.
 - **Alignment coverage.** Word timestamps come from a per-language wav2vec2 model. If none is
   available for a language, run with `--no_align` to get segment-level timestamps instead.
 - **`auto` detection cost.** It probes the model once per candidate language, so it is slower

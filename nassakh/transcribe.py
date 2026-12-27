@@ -4,6 +4,7 @@ import os
 import shlex
 
 import torch
+from huggingface_hub import get_token
 
 from nassakh.alignment import align, load_align_model
 from nassakh.asr import DEFAULT_MODEL, load_model
@@ -83,9 +84,11 @@ def transcribe_task(args: dict, parser: argparse.ArgumentParser):
     writer = get_writer(output_format, output_dir)
     word_options = ["highlight_words", "max_line_count", "max_line_width"]
     if no_align:
+        # These need word timestamps. Their defaults are dropped; a value the user chose is an error.
         for option in word_options:
-            if args[option]:
+            if args[option] and args[option] != parser.get_default(option):
                 parser.error(f"--{option} not possible with --no_align")
+            args[option] = None
     if args["max_line_count"] and not args["max_line_width"]:
         logger.warning("--max_line_count has no effect without --max_line_width")
     writer_args = {arg: args.pop(arg) for arg in word_options}
@@ -177,9 +180,10 @@ def transcribe_task(args: dict, parser: argparse.ArgumentParser):
 
     # Part 3: Diarize
     if diarize:
-        if hf_token is None:
+        if hf_token is None and get_token() is None:
             logger.warning(
-                "No --hf_token provided; the diarization model is gated and will fail to load without it."
+                "Not logged in to Hugging Face; the default diarization model is gated and will fail to load. "
+                "Run 'hf auth login' or pass --hf_token."
             )
         tmp_results = results
         logger.info(f"Performing diarization using model: {diarize_model_name}")
