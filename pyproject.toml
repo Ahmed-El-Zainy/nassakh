@@ -1,7 +1,7 @@
 [project]
 authors = [{ name = "Abu Bakr Soliman" }, { name = "Ahmed ElZainy" }]
 name = "nassakh"
-version = "0.2.1"
+version = "0.2.2"
 description = "Time-Accurate Automatic Speech Recognition using Cohere Transcribe, with word-level timestamps and speaker diarization."
 readme = "README.md"
 requires-python = ">=3.10, <3.14"
