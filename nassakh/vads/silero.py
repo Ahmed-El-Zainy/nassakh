@@ -4,8 +4,6 @@ from typing import Mapping, Text
 from typing import Optional
 from typing import Union
 
-import torch
-
 from nassakh.diarize import Segment as SegmentX
 from nassakh.vads.vad import Vad
 from nassakh.log_utils import get_logger
@@ -23,18 +21,17 @@ class Silero(Vad):
 
         self.vad_onset = kwargs['vad_onset']
         self.chunk_size = kwargs['chunk_size']
-        self.vad_pipeline, vad_utils = torch.hub.load(repo_or_dir='snakers4/silero-vad',
-                                                      model='silero_vad',
-                                                      force_reload=False,
-                                                      onnx=False,
-                                                      trust_repo=True)
-        (self.get_speech_timestamps, _, self.read_audio, _, _) = vad_utils
+        from silero_vad import get_speech_timestamps, load_silero_vad
+
+        # The ONNX model: the default one needs torch.jit.load, which newer PyTorch removed.
+        self.vad_pipeline = load_silero_vad(onnx=True)
+        self.get_speech_timestamps = get_speech_timestamps
 
     def __call__(self, audio: AudioFile, **kwargs):
         """use silero to get segments of speech"""
         # Only accept 16000 Hz for now.
         # Note: Silero models support both 8000 and 16000 Hz. Although other values are not directly supported,
-        # multiples of 16000 (e.g. 32000 or 48000) are cast to 16000 inside of the JIT model!
+        # multiples of 16000 (e.g. 32000 or 48000) are cast to 16000 inside of the model!
         sample_rate = audio["sample_rate"]
         if sample_rate != 16000:
             raise ValueError("Only 16000Hz sample rate is allowed")

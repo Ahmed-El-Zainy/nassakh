@@ -72,7 +72,7 @@ jobs:
           uv pip install --system --torch-backend cpu "$wheel[${{ matrix.extras }}]" pytest httpx fastapi python-multipart uvicorn
       - name: Test the installed copy
         run: |
-          mkdir "$RUNNER_TEMP/check" && cp -r tests "$RUNNER_TEMP/check/" && cd "$RUNNER_TEMP/check"
+          mkdir "$RUNNER_TEMP/check" && cp -r tests samples "$RUNNER_TEMP/check/" && cd "$RUNNER_TEMP/check"
           python -c "import nassakh; print(nassakh.__version__, nassakh.__file__); assert 'site-packages' in nassakh.__file__"
           nassakh --version
           nassakh --help > /dev/null
