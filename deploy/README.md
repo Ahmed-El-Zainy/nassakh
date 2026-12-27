@@ -180,3 +180,59 @@ GET /v1/meeting-minutes/deployment-smoke-001
 
 An id is intentionally permanent. Use a new id for every smoke test; failed
 ids are sticky until an administrator removes them from SQLite.
+
+## 6. Optional: use Cohere Transcribe 2.0 for speech
+
+`coherex_minutes.asr_server` runs 2.0 on the CPU through transformers, without
+vLLM, whose CPU backend could not start 2.0 within this box's memory. It serves
+the same endpoints on the same port, so the worker needs settings only.
+
+Measured on a 2 vCPU Colab machine (2.0GHz Xeon) with the 3-minute sample:
+75-97s per 30s of audio and 4.9GB peak memory. Time it on your own box before
+relying on those numbers.
+
+It has its own virtual environment. **Never install these packages into
+`/opt/coherex-venv`**, which holds the custom vLLM build. Allow about 6GB of
+disk for the environment (1.1GB) and the model (4.1GB). Python 3.11+ is needed.
+
+```bash
+cp /etc/coherex-minutes.env /etc/coherex-minutes.env.before-2.0
+python3 -m venv /opt/coherex-asr-venv
+/opt/coherex-asr-venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+/opt/coherex-asr-venv/bin/pip install "transformers>=5.27.0" fastapi uvicorn python-multipart
+
+# Download now, so the first start does not count against the worker's timeout.
+/opt/coherex-asr-venv/bin/hf download CohereLabs/cohere-transcribe-2.0
+
+install -m 0644 deploy/coherex-asr.service /etc/systemd/system/
+systemctl daemon-reload
+```
+
+Switch while no meeting is being processed. Part-finished jobs keep the text
+they already have, so one would mix output from both models. In
+`/etc/coherex-minutes.env` set:
+
+```text
+COHEREX_VLLM_MODEL=CohereLabs/cohere-transcribe-2.0
+COHEREX_ASR_SERVICE=coherex-asr
+```
+
+```bash
+systemctl stop coherex-minutes-worker
+systemctl disable --now coherex-vllm
+systemctl start coherex-minutes-worker
+journalctl -u coherex-asr -u coherex-minutes-worker -f
+```
+
+Do not enable `coherex-asr`: the worker starts it when a meeting needs it.
+Then run the smoke test in section 5. `scripts/toggle_server.sh` still controls
+`coherex-vllm`, so do not use it after switching.
+
+To go back:
+
+```bash
+systemctl stop coherex-minutes-worker coherex-asr
+cp -p /etc/coherex-minutes.env.before-2.0 /etc/coherex-minutes.env
+systemctl enable coherex-vllm
+systemctl start coherex-minutes-worker
+```
