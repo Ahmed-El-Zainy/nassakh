@@ -1,4 +1,10 @@
 import importlib
+import importlib.metadata
+
+try:
+    __version__ = importlib.metadata.version("nassakh")
+except importlib.metadata.PackageNotFoundError:  # running from a source checkout
+    __version__ = "0+unknown"
 
 
 def _lazy_import(name):

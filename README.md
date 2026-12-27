@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="nassakh/assets/images/logo-nassakh.svg" alt="Nassakh" width="420">
+  <img src="https://raw.githubusercontent.com/Ahmed-El-Zainy/nassakh/main/nassakh/assets/images/logo-nassakh.svg" alt="Nassakh" width="420">
 </p>
 
 <p align="center">
@@ -52,22 +52,21 @@ hf auth login
 ## Install
 
 ```bash
-pip install "git+https://github.com/Ahmed-El-Zainy/nassakh.git"
+pip install nassakh
 ```
 
-Nassakh is not on PyPI yet, so install it from this repository. The `coherex` package on PyPI is the
-original project and does not include the changes made here.
+The `coherex` package on PyPI is the original project and does not include the changes made here.
 
 For automatic language detection, include the optional extra:
 
 ```bash
-pip install "nassakh[langid] @ git+https://github.com/Ahmed-El-Zainy/nassakh.git"
+pip install "nassakh[langid]"
 ```
 
 To enable everything (language detection and the vLLM backend), use:
 
 ```bash
-pip install "nassakh[all] @ git+https://github.com/Ahmed-El-Zainy/nassakh.git"
+pip install "nassakh[all]"
 ```
 
 To work from source instead:
@@ -139,7 +138,7 @@ The upstream 14-language base model is
 Both take the same options and need `transformers>=5.27.0`:
 
 ```bash
-pip install "nassakh[transcribe2] @ git+https://github.com/Ahmed-El-Zainy/nassakh.git"
+pip install "nassakh[transcribe2]"
 nassakh audio.mp3 --model CohereLabs/cohere-transcribe-2.0 --language ar -o out/
 ```
 
@@ -152,7 +151,7 @@ nassakh audio.mp3 --model CohereLabs/cohere-transcribe-2.0 --language ar -o out/
   itself; for a server you run, pass the name it serves as `--model`.
 
 To compare it with the Arabic model on your own audio, use the
-[Colab notebook](notebooks/cohere_transcribe_2_colab.ipynb).
+[Colab notebook](https://github.com/Ahmed-El-Zainy/nassakh/blob/main/notebooks/cohere_transcribe_2_colab.ipynb).
 
 Nassakh reads the supported languages from the model itself where it lists them, so `--language` is validated
 against whatever the chosen model accepts (`en`, `ar` for the Arabic model), and
@@ -161,7 +160,7 @@ against whatever the chosen model accepts (`en`, `ar` for the Arabic model), and
 ## Serving with vLLM
 
 By default the ASR model runs in-process (`--backend local`). For higher throughput you can
-run transcription on a [vLLM](https://docs.vllm.ai) server instead (`pip install "nassakh[vllm] @ git+https://github.com/Ahmed-El-Zainy/nassakh.git"`).
+run transcription on a [vLLM](https://docs.vllm.ai) server instead (`pip install "nassakh[vllm]"`).
 Alignment and diarization still run locally either way.
 
 Point Nassakh at a server you already run:
@@ -180,16 +179,16 @@ Add `--vllm_api_key` if the server requires one, and `--vllm_args` to pass extra
 `vllm serve` flags (e.g. `--vllm_args "--gpu-memory-utilization 0.8"`).
 
 For a from-scratch server setup, including a CPU-only vLLM build, see
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). To smoke-test a deployed server
+[docs/DEPLOYMENT.md](https://github.com/Ahmed-El-Zainy/nassakh/blob/main/docs/DEPLOYMENT.md). To smoke-test a deployed server
 against real audio files with a live progress bar, see
-[main.py](main.py) and [docs/TESTING.md](docs/TESTING.md). To turn a
+[main.py](https://github.com/Ahmed-El-Zainy/nassakh/blob/main/main.py) and [docs/TESTING.md](https://github.com/Ahmed-El-Zainy/nassakh/blob/main/docs/TESTING.md). To turn a
 transcript into a summary, action items, or Q&A answers with a local LLM
-running alongside it, see [llm_client.py](llm_client.py) and
-[docs/LLM_DEPLOYMENT.md](docs/LLM_DEPLOYMENT.md). To run both as one
+running alongside it, see [llm_client.py](https://github.com/Ahmed-El-Zainy/nassakh/blob/main/llm_client.py) and
+[docs/LLM_DEPLOYMENT.md](https://github.com/Ahmed-El-Zainy/nassakh/blob/main/docs/LLM_DEPLOYMENT.md). To run both as one
 sequential command — transcribe, then analyze — see
-[pipeline.py](pipeline.py) and [docs/PIPELINE.md](docs/PIPELINE.md). For a
+[pipeline.py](https://github.com/Ahmed-El-Zainy/nassakh/blob/main/pipeline.py) and [docs/PIPELINE.md](https://github.com/Ahmed-El-Zainy/nassakh/blob/main/docs/PIPELINE.md). For a
 narrative account of how this whole deployment came together, see
-[docs/SESSION_LOG.md](docs/SESSION_LOG.md).
+[docs/SESSION_LOG.md](https://github.com/Ahmed-El-Zainy/nassakh/blob/main/docs/SESSION_LOG.md).
 
 ## Common options
 
@@ -307,4 +306,6 @@ Alignment (`alignment.py`), diarization (`diarize.py`), VAD (`vads/`), subtitle 
 
 ## License
 
-Apache 2.0. See [LICENSE](LICENSE).
+Apache 2.0. See [LICENSE](https://github.com/Ahmed-El-Zainy/nassakh/blob/main/LICENSE).
+Code and model files from other projects keep their own licenses, listed in
+[THIRD_PARTY_NOTICES.txt](https://github.com/Ahmed-El-Zainy/nassakh/blob/main/THIRD_PARTY_NOTICES.txt).

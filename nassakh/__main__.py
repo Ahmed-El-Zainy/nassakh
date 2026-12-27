@@ -1,9 +1,9 @@
 import argparse
-import importlib.metadata
 import platform
 
 import torch
 
+from nassakh import __version__
 from nassakh.utils import optional_float, optional_int, str2bool
 from nassakh.log_utils import setup_logging
 
@@ -14,11 +14,6 @@ SUPPORTED_LANGUAGES = [
 
 DEFAULT_MODEL = "CohereLabs/cohere-transcribe-arabic-07-2026"
 DEFAULT_DIARIZE_MODEL = "pyannote/speaker-diarization-community-1"
-
-try:
-    __version__ = importlib.metadata.version("nassakh")
-except importlib.metadata.PackageNotFoundError:
-    __version__ = "0.1.0"
 
 
 def cli():
