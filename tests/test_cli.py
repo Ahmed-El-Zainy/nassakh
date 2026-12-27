@@ -2,8 +2,11 @@
 import json
 import sys
 
-import numpy as np
 import pytest
+
+pytest.importorskip("torch")
+
+import numpy as np
 
 from nassakh import __main__, transcribe
 

@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("torch")
+
 from nassakh.utils import get_writer
 
 OPTIONS = {"max_line_width": 42, "max_line_count": 2, "highlight_words": False}
